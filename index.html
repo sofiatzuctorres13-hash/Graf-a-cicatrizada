@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Grafía Cicatrizada | Obra Interactiva</title>
+    <script src="jquery.min.js"></script>
+    <script src="turn.min.js"></script>
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;400&family=Playfair+Display:italic&display=swap');
+
+    body { 
+        /* Un amarillo crema sofisticado (tipo papel antiguo o galería) */
+        background-color: #f3eec4; 
+        margin: 0; 
+        height: 100vh; 
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+        justify-content: center; 
+        overflow: hidden;
+        font-family: 'Inter', sans-serif;
+        /* Texto en un gris muy oscuro, casi negro, para buen contraste */
+        color: #1b1401;
+    }
+
+    h1 {
+        font-family: 'Playfair Display', serif;
+        font-weight: normal;
+        font-style: italic;
+        font-size: 28px;
+        letter-spacing: 5px;
+        margin-bottom: 40px;
+        color: #4a452a; /* Tono café oscuro para el título */
+    }
+
+    #album {
+        width: 1000px;
+        height: 707px; /* Proporción A4 */
+        display: none;
+        /* Sombra más cálida para combinar con el amarillo */
+        box-shadow: 0 40px 80px rgba(74, 69, 42, 0.3);
+    }
+
+    #album .page {
+        width: 500px;
+        height: 707px;
+        /* El color de la página es un blanco marfil muy leve */
+        background-color: #fafaf7;
+        position: relative;
+    }
+
+    #album img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        /* Filtro cálido para integrar con el fondo amarillo */
+        filter: sepia(0.05) contrast(1.02);
+    }
+
+    /* Sombra del lomo (pliegue central) */
+    #album .page::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        width: 50px;
+        height: 100%;
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    #album .even::after {
+        right: 0;
+        background: linear-gradient(to right, rgba(0,0,0,0), rgba(74, 69, 42, 0.1));
+    }
+
+    #album .odd::after {
+        left: 0;
+        background: linear-gradient(to left, rgba(0,0,0,0), rgba(74, 69, 42, 0.1));
+    }
+
+    .controls {
+        margin-top: 40px;
+        display: flex;
+        gap: 20px;
+        align-items: center;
+    }
+
+    #contador {
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #7d7756;
+    }
+
+    .btn-fs {
+        background: none;
+        border: 1px solid #7d7756;
+        color: #7d7756;
+        padding: 8px 18px;
+        cursor: pointer;
+        font-size: 10px;
+        letter-spacing: 2px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-fs:hover {
+        background-color: #7d7756;
+        color: #f2eecb;
+    }
+
+    /* Cursor circular sutil adaptado al color */
+    .custom-cursor {
+        width: 24px;
+        height: 24px;
+        border: 1px solid rgba(74, 69, 42, 0.3);
+        border-radius: 50%;
+        position: fixed;
+        pointer-events: none;
+        z-index: 9999;
+        transition: transform 0.1s ease-out;
+    }
+</style>
+
+<script>
+    // ... (dentro de la función turn) ...
+    album.turn({
+        width: 1000,   // Total (dos páginas)
+        height: 707,  // Altura proporcional
+        autoCenter: true,
+        acceleration: true,
+        gradients: true,
+        elevation: 100,
+        duration: 1300
+    });
+</script>
+</head>
+<body>
+
+    <div class="custom-cursor" id="cursor"></div>
+
+    <h1>Grafía Cicatrizada</h1>
+
+    <div id="album">
+        </div>
+
+    <div class="controls">
+        <button class="btn-fs" onclick="toggleFS()">Pantalla Completa</button>
+        <div id="contador">Cargando Obra...</div>
+    </div>
+
+    <script>
+        // Lógica del cursor
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', e => {
+            cursor.style.left = e.clientX - 10 + 'px';
+            cursor.style.top = e.clientY - 10 + 'px';
+        });
+
+        $(window).on('load', function() {
+            var total = 135;
+            var album = $("#album");
+
+            for (var i = 1; i <= total; i++) {
+                var clase = (i == 1 || i == total) ? 'class="hard"' : '';
+                album.append('<div ' + clase + '><img src="paginas/foto (' + i + ').jpg"></div>');
+            }
+
+            setTimeout(function() {
+                album.fadeIn(1500).turn({
+                    width: 1100,
+                    height: 750,
+                    autoCenter: true,
+                    acceleration: true,
+                    gradients: true,
+                    elevation: 100,
+                    duration: 1200, // Giro más lento y elegante
+                    when: {
+                        turned: function(e, page) {
+                            $("#contador").text("Fragmento " + page + " / " + total);
+                        }
+                    }
+                });
+            }, 800);
+
+            $(window).bind('keydown', function(e){
+                if (e.keyCode == 37) album.turn('previous');
+                if (e.keyCode == 39) album.turn('next');
+            });
+        });
+
+        // Función Fullscreen
+        function toggleFS() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+    </script>
+</body>
+</html>
